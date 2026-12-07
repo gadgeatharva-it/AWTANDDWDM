@@ -1,104 +1,12 @@
 import { useState } from 'react';
+import { ChevronDown, Eye, EyeOff, Lock, Mail, Sparkles, UserPlus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
 export default function Register() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState('attendee');
-  const { register, loading, error } = useAuth();
-  const { toast } = useToast();
-  const navigate = useNavigate();
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !password) {
-      toast.error('Name, email, and password are required');
-      return;
-    }
-    try {
-      const result = await register(name, email, password, role);
-      toast.success(result?.message || 'Account created. You can now log in.');
-      navigate('/login', { state: { email: email.trim().toLowerCase() } });
-    } catch (err) {
-      toast.error(err.message || 'Registration failed');
-    }
-  };
-
-  return (
-    <div className="auth-page">
-      <div className="auth-card auth-split">
-        <div className="auth-left">
-          <h1 className="auth-title">Sign up</h1>
-          <p className="auth-subtitle">Create your EventFlow account</p>
-
-          <form onSubmit={handleSubmit} className="auth-form">
-            <div className="auth-field">
-              <label>Full Name</label>
-              <input
-                className="auth-input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
-                required
-                placeholder="Your name"
-              />
-            </div>
-
-            <div className="auth-field">
-              <label>Email</label>
-              <input
-                className="auth-input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
-                placeholder="Your email"
-              />
-            </div>
-
-            <div className="auth-field">
-              <label>Password</label>
-              <input
-                className="auth-input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-                placeholder="Password"
-              />
-            </div>
-
-            <div className="auth-field">
-              <label>Register as</label>
-              <select className="auth-select" value={role} onChange={(e) => setRole(e.target.value)}>
-                <option value="attendee">Attendee</option>
-                <option value="organiser">Organiser</option>
-              </select>
-            </div>
-
-            {error && <div className="auth-error">{error}</div>}
-
-            <div className="auth-actions">
-              <button type="submit" className="auth-button" disabled={loading}>
-                {loading ? 'Creating account...' : 'Register'}
-              </button>
-            </div>
-          </form>
-
-          <div className="auth-links">
-            Already have an account? <Link to="/login" className="auth-link">Sign in</Link>
-          </div>
-        </div>
-
-        <div className="auth-right" aria-hidden="true">
-          <img className="auth-illustration" src="/eventflow-illustration.svg" alt="" />
-        </div>
-      </div>
-    </div>
-  );
+  const [name, setName] = useState(''); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [role, setRole] = useState('attendee'); const [showPassword, setShowPassword] = useState(false);
+  const { register, loading, error } = useAuth(); const { toast } = useToast(); const navigate = useNavigate();
+  const submit = async (event) => { event.preventDefault(); if (!name.trim() || !email.trim() || !password) return toast.error('Name, email, and password are required'); try { const result = await register(name, email, password, role); toast.success(result?.message || 'Account created. You can now log in.'); navigate('/login', { state: { email: email.trim().toLowerCase() } }); } catch (err) { toast.error(err.message || 'Registration failed'); } };
+  return <main className="login-sky auth-static-sky"><header className="login-brand"><span className="login-brand-mark"><Sparkles size={15}/></span><span>EventFlow</span></header><div className="login-card-tilt"><section className="login-card login-split-card register-split-card" aria-labelledby="register-title"><div className="login-card-content login-form-panel"><div className="login-badge"><UserPlus size={24}/></div><h1 id="register-title">Create an account</h1><p>Start planning memorable events with EventFlow.</p><form onSubmit={submit} className="login-form"><label className="login-input"><UserPlus size={16}/><span className="sr-only">Full name</span><input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required placeholder="Your name"/></label><label className="login-input"><Mail size={16}/><span className="sr-only">Email</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required placeholder="Your email"/></label><label className="login-input"><Lock size={16}/><span className="sr-only">Password</span><input type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" required placeholder="Password"/><button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></label><label className="login-input login-select"><ChevronDown size={16}/><span className="sr-only">Register as</span><select value={role} onChange={(event) => setRole(event.target.value)}><option value="attendee">Attendee</option><option value="organiser">Organiser</option></select></label>{error && <div className="auth-error">{error}</div>}<button className="login-submit" disabled={loading} type="submit">{loading ? 'Creating account...' : 'Create account'}</button></form><div className="login-register">Already have an account? <Link to="/login">Sign in</Link></div></div><aside className="login-illustration-panel" aria-hidden="true"><img src="/eventflow-illustration.svg" alt="" /></aside></section></div></main>;
 }

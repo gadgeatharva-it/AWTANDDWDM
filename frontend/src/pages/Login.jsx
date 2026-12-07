@@ -1,94 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, Lock, LogIn, Mail, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
+const cloudLayers = [
+  ['cloud-layer-far', '70s', '-42s', [[2, 12, .55], [29, 45, .45], [58, 7, .5], [83, 53, .42]]],
+  ['cloud-layer-mid', '52s', '-30s', [[-3, 38, .75], [25, 5, .64], [54, 54, .76], [84, 17, .62]]],
+  ['cloud-layer-main', '38s', '-19s', [[4, 68, 1], [30, 30, .92], [63, 61, 1.05], [92, 36, .86]]],
+  ['cloud-layer-near', '28s', '-11s', [[-8, 83, 1.32], [22, 58, 1.16], [55, 80, 1.38], [89, 60, 1.2]]],
+];
+
+function GoogleLogo() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.23c0-.72-.06-1.22-.2-1.75H12v3.38h5.37c-.11.84-.72 2.1-2.08 2.95l-.02.11 3.02 2.34.21.02c1.94-1.78 2.85-4.4 2.85-7.05Z"/><path fill="#34A853" d="M12 21.75c2.63 0 4.84-.87 6.45-2.37l-3.07-2.38c-.82.57-1.92.97-3.38.97a5.85 5.85 0 0 1-5.54-4.05l-.1.01-3.14 2.43-.04.1A9.75 9.75 0 0 0 12 21.75Z"/><path fill="#FBBC05" d="M6.46 13.92A5.9 5.9 0 0 1 6.15 12c0-.67.12-1.32.3-1.92v-.12L3.28 7.5l-.1.05A9.75 9.75 0 0 0 2.25 12c0 1.61.39 3.14.93 4.45l3.28-2.53Z"/><path fill="#EA4335" d="M12 6.03c1.84 0 3.08.8 3.79 1.47l2.76-2.69C16.83 3.2 14.63 2.25 12 2.25a9.75 9.75 0 0 0-8.82 5.3l3.28 2.53A5.87 5.87 0 0 1 12 6.03Z"/></svg>; }
+function FacebookLogo() { return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1877F2"/><path fill="#fff" d="M13.25 19v-6h2.02l.3-2.34h-2.32V9.17c0-.68.19-1.14 1.16-1.14h1.24V5.94c-.22-.03-.95-.09-1.8-.09-1.78 0-3 1.09-3 3.08v1.72H8.83V13h2.02v6h2.4Z"/></svg>; }
+function AppleLogo() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#101820" d="M16.71 12.85c.03-2.38 1.94-3.52 2.03-3.58-1.11-1.62-2.83-1.84-3.44-1.86-1.45-.15-2.86.87-3.6.87-.76 0-1.9-.86-3.13-.84-1.59.03-3.08.95-3.9 2.41-1.7 2.94-.43 7.26 1.2 9.64.82 1.17 1.77 2.47 3.01 2.42 1.21-.05 1.66-.77 3.12-.77 1.44 0 1.85.77 3.13.74 1.3-.02 2.12-1.17 2.91-2.35.95-1.34 1.33-2.66 1.34-2.73-.03-.01-2.64-1.01-2.67-3.95ZM14.36 5.88c.66-.83 1.11-1.96.98-3.1-.95.04-2.14.66-2.83 1.47-.61.71-1.15 1.88-1 2.98 1.07.08 2.17-.54 2.85-1.35Z"/></svg>; }
+
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const { login, loading, error } = useAuth();
-  const { toast } = useToast();
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  // Prefill email after register / other flows.
-  useEffect(() => {
-    const prefill = location.state?.email;
-    if (typeof prefill === 'string' && prefill.trim()) setEmail(prefill.trim());
-  }, [location.state]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!email.trim() || !password) {
-      toast.error('Email and password are required');
-      return;
-    }
-    try {
-      const loggedInUser = await login(email, password);
-      const firstName = loggedInUser?.name?.split(' ')?.[0] || loggedInUser?.name || '';
-      toast.success(`Welcome, ${firstName}!`);
-      navigate('/app/dashboard');
-    } catch (err) {
-      toast.error(err.message || 'Login failed');
-    }
-  };
-
-  return (
-    <div className="auth-page">
-      <div className="auth-card auth-split">
-        <div className="auth-left">
-          <h1 className="auth-title">Sign in</h1>
-          <p className="auth-subtitle">Welcome back to EventFlow</p>
-
-          <form onSubmit={handleSubmit} className="auth-form">
-            <div className="auth-field">
-              <label>Email</label>
-              <input
-                className="auth-input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
-                placeholder="Your email"
-              />
-            </div>
-
-            <div className="auth-field">
-              <label>Password</label>
-              <input
-                className="auth-input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-                placeholder="Password"
-              />
-            </div>
-
-            {error && <div className="auth-error">{error}</div>}
-
-            <div className="auth-actions">
-              <button type="submit" className="auth-button" disabled={loading}>
-                {loading ? 'Signing in...' : 'Login'}
-              </button>
-            </div>
-          </form>
-
-          <div className="auth-links">
-            Don&apos;t have an account? <Link to="/register" className="auth-link">Register</Link>
-          </div>
-
-          <div className="auth-links" style={{ marginTop: 10 }}>
-            <Link to="/forgot-password" className="auth-link">Forgot password?</Link>
-          </div>
-        </div>
-
-        <div className="auth-right" aria-hidden="true">
-          <img className="auth-illustration" src="/eventflow-illustration.svg" alt="" />
-        </div>
-      </div>
-    </div>
-  );
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [showPassword, setShowPassword] = useState(false);
+  const { login, loading, error } = useAuth(); const { toast } = useToast(); const navigate = useNavigate(); const location = useLocation(); const sceneRef = useRef(null);
+  useEffect(() => { const prefill = location.state?.email; if (typeof prefill === 'string' && prefill.trim()) setEmail(prefill.trim()); }, [location.state]);
+  const move = (event) => { const scene = sceneRef.current; if (!scene) return; const box = scene.getBoundingClientRect(); scene.style.setProperty('--px', (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3)); scene.style.setProperty('--py', (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(3)); };
+  const submit = async (event) => { event.preventDefault(); if (!email.trim() || !password) return toast.error('Email and password are required'); try { const user = await login(email, password); toast.success(`Welcome, ${user?.name?.split(' ')?.[0] || user?.name || ''}!`); navigate('/app/dashboard'); } catch (err) { toast.error(err.message || 'Login failed'); } };
+  return <main className="login-sky" ref={sceneRef} onPointerMove={move} onPointerLeave={() => { sceneRef.current?.style.setProperty('--px', 0); sceneRef.current?.style.setProperty('--py', 0); }}>
+    <svg className="cloud-filters" aria-hidden="true"><defs><filter id="wispy-cloud"><feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="4" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="90" x="-25%" y="-25%" width="150%" height="150%"/><feGaussianBlur stdDeviation="3"/></filter></defs></svg>
+    <div className="cloud-scene" aria-hidden="true">{cloudLayers.map(([className, duration, delay, clouds]) => <div className={`cloud-layer ${className}`} key={className}><div className="cloud-track" style={{ '--cloud-duration': duration, '--cloud-delay': delay }}>{clouds.map(([x, y, scale], index) => <div className="cloud" key={index} style={{ '--cloud-x': `${x}%`, '--cloud-y': `${y}%`, '--cloud-scale': scale }}><div className="cloud-visual" /></div>)}</div></div>)}</div>
+    <header className="login-brand"><span className="login-brand-mark"><Sparkles size={15}/></span><span>EventFlow</span></header>
+    <div className="login-card-tilt"><section className="login-card login-split-card" aria-labelledby="login-title"><div className="login-card-content login-form-panel"><div className="login-badge"><LogIn size={24}/></div><h1 id="login-title">Sign in with email</h1><p>Welcome back. Sign in to manage your events and stay connected.</p><form onSubmit={submit} className="login-form"><label className="login-input"><Mail size={16}/><span className="sr-only">Email</span><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required placeholder="Email"/></label><label className="login-input"><Lock size={16}/><span className="sr-only">Password</span><input type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required placeholder="Password"/><button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></label>{error && <div className="auth-error">{error}</div>}<div className="login-recovery"><Link to="/forgot-password">Forgot password?</Link></div><button className="login-submit" disabled={loading} type="submit">{loading ? 'Signing in…' : 'Get started'}</button></form><div className="login-register">Don&apos;t have an account? <Link to="/register">Create one</Link></div></div><aside className="login-illustration-panel" aria-hidden="true"><img src="/eventflow-illustration.svg" alt="" /></aside></section></div>
+  </main>;
 }
